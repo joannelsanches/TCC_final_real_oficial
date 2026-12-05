@@ -1,5 +1,6 @@
 import Notificacao from '../models/Notificacao.js';
 import Usuario from '../models/Usuario.js';
+import { processarFila } from './filaNotificacoes.js';
 
 export async function criarNotificacao({
   destinatario,
@@ -42,12 +43,27 @@ export async function criarNotificacao({
         status: enviarPorEmail ? 'PENDENTE' : 'DESATIVADO'
       }
     });
+
+    // Tenta enviar imediatamente. A notificação permanece registrada mesmo
+    // quando o SMTP falha; a fila conserva o estado para novas tentativas.
+    if (enviarPorEmail) {
+      try {
+        await processarFila({ limite: 10, orcamentoMs: 12000 });
+      } catch (erro) {
+        console.error('Não foi possível processar a fila de e-mails agora.', {
+          notificacaoId: String(notificacao._id),
+          codigo: erro?.code || 'ERRO_PROCESSAMENTO'
+        });
+      }
+    }
+
     return { criada: true, notificacao };
   } catch (erro) {
     if (erro.code === 11000 && chaveUnica) return { criada: false, duplicada: true };
     throw erro;
   }
 }
+
 export async function criarNotificacoes(destinatarios, dados) {
   const resultados = [];
   for (const destinatario of [...new Set(destinatarios.map(String))])
