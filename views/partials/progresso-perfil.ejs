@@ -1,4 +1,24 @@
-<section class="profile-progress" aria-labelledby="progresso-perfil-titulo">
+<style>
+  @keyframes reduzir-barra-concluida {
+    to {
+      transform: scaleX(0);
+      transform-origin: right;
+    }
+  }
+
+  .profile-progress-complete .progress-track {
+    animation: reduzir-barra-concluida 800ms ease-in 500ms forwards;
+    transform-origin: right;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .profile-progress-complete .progress-track {
+      animation-duration: 1ms;
+      animation-delay: 0ms;
+    }
+  }
+</style>
+<section class="profile-progress <%= conclusaoPerfil.percentual >= 100 ? 'profile-progress-complete' : '' %>" aria-labelledby="progresso-perfil-titulo">
   <div class="profile-progress-heading">
     <div>
       <span class="eyebrow">Um passo de cada vez</span>
