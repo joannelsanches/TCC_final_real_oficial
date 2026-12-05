@@ -1,16 +1,30 @@
-<section class="profile-progress <%= conclusaoPerfil.percentual >= 100 ? 'profile-progress-complete' : '' %>" aria-labelledby="progresso-perfil-titulo">
-  <div class="profile-progress-heading">
-    <div>
-      <span class="eyebrow">Um passo de cada vez</span>
-      <h2 id="progresso-perfil-titulo">Conclusão do perfil</h2>
-    </div>
-    <% if (conclusaoPerfil.percentual >= 100) { %>
-      <strong class="profile-progress-percent profile-progress-complete-badge" aria-label="Perfil completo">✓</strong>
-    <% } else { %>
+<% if (conclusaoPerfil.percentual >= 100) { %>
+  <style>
+    .profile-progress.profile-progress-complete {
+      display: inline-flex;
+      width: fit-content;
+      max-width: 100%;
+      padding: 8px 14px;
+    }
+
+    .profile-progress-complete .profile-progress-complete-indicator {
+      margin: 0;
+      color: var(--sucesso-texto);
+      font-weight: 700;
+    }
+  </style>
+  <section class="profile-progress profile-progress-complete" aria-label="Perfil completo">
+    <p class="profile-progress-complete-indicator">Perfil completo <span aria-hidden="true">✓</span></p>
+  </section>
+<% } else { %>
+  <section class="profile-progress" aria-labelledby="progresso-perfil-titulo">
+    <div class="profile-progress-heading">
+      <div>
+        <span class="eyebrow">Um passo de cada vez</span>
+        <h2 id="progresso-perfil-titulo">Conclusão do perfil</h2>
+      </div>
       <strong class="profile-progress-percent" aria-hidden="true"><%= conclusaoPerfil.percentual %>%</strong>
-    <% } %>
-  </div>
-  <% if (conclusaoPerfil.percentual < 100) { %>
+    </div>
     <progress
       class="progress-track"
       max="100"
@@ -19,17 +33,11 @@
       aria-valuetext="<%= conclusaoPerfil.percentual %>% do perfil preenchido"
       aria-describedby="progresso-perfil-descricao"
     ><%= conclusaoPerfil.percentual %>%</progress>
-  <% } else { %>
-    <span class="progress-track-complete" aria-hidden="true"></span>
-  <% } %>
-  <% if (conclusaoPerfil.faltantes.length) { %>
     <p id="progresso-perfil-descricao" class="profile-progress-description">Complete os campos abaixo para apresentar melhor seu perfil.</p>
     <ul class="profile-missing-fields" aria-label="Campos que faltam preencher">
       <% conclusaoPerfil.faltantes.forEach(campo => { %>
         <li><%= campo %></li>
       <% }) %>
     </ul>
-  <% } else { %>
-    <p id="progresso-perfil-descricao" class="profile-progress-description">Tudo pronto: seus dados de perfil estão completos.</p>
-  <% } %>
-</section>
+  </section>
+<% } %>
