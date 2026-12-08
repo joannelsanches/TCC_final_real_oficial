@@ -1,6 +1,10 @@
 <%
   const valoresEndereco = typeof valores !== 'undefined' && valores ? valores : {};
   const errosEnderecoView = typeof erros !== 'undefined' && erros ? erros : {};
+  const leituraSomenteAdmin = usuarioLogado?.tipo === 'ADMIN';
+  const somenteLeituraEndereco = typeof somenteLeituraEndereco !== 'undefined'
+    ? somenteLeituraEndereco
+    : leituraSomenteAdmin;
   const valorCampoEndereco = (sufixo, atual = '') => {
     const chave = `${prefixo}${sufixo}`;
     return Object.prototype.hasOwnProperty.call(valoresEndereco, chave) ? valoresEndereco[chave] : (atual || '');
@@ -31,6 +35,7 @@
     pattern="\d{5}-?\d{3}"
     placeholder="00000-000"
     <%= obrigatorio ? 'required' : '' %>
+    <%= somenteLeituraEndereco ? 'disabled' : '' %>
     data-cep
     data-endereco-campo
     aria-invalid="<%= erroCampoEndereco('Cep') ? 'true' : 'false' %>"
@@ -54,6 +59,7 @@
     name="<%= prefixo %>Logradouro"
     value="<%= valorCampoEndereco('Logradouro', valor?.logradouro) %>"
     <%= obrigatorio ? 'required' : '' %>
+    <%= somenteLeituraEndereco ? 'disabled' : '' %>
     data-endereco-campo
     aria-invalid="<%= erroCampoEndereco('Logradouro') ? 'true' : 'false' %>"
   />
@@ -68,6 +74,7 @@
     name="<%= prefixo %>Numero"
     value="<%= valorCampoEndereco('Numero', valor?.numero) %>"
     <%= obrigatorio ? 'required' : '' %>
+    <%= somenteLeituraEndereco ? 'disabled' : '' %>
     data-endereco-campo
     aria-invalid="<%= erroCampoEndereco('Numero') ? 'true' : 'false' %>"
   />
@@ -81,6 +88,7 @@
     id="<%= prefixo %>Complemento"
     name="<%= prefixo %>Complemento"
     value="<%= valorCampoEndereco('Complemento', valor?.complemento) %>"
+    <%= somenteLeituraEndereco ? 'disabled' : '' %>
     data-endereco-campo
   />
 </div>
@@ -92,6 +100,7 @@
     name="<%= prefixo %>Bairro"
     value="<%= valorCampoEndereco('Bairro', valor?.bairro) %>"
     <%= obrigatorio ? 'required' : '' %>
+    <%= somenteLeituraEndereco ? 'disabled' : '' %>
     data-endereco-campo
     aria-invalid="<%= erroCampoEndereco('Bairro') ? 'true' : 'false' %>"
   />
@@ -106,6 +115,7 @@
     name="<%= prefixo %>Cidade"
     value="<%= valorCampoEndereco('Cidade', valor?.cidade) %>"
     <%= obrigatorio ? 'required' : '' %>
+    <%= somenteLeituraEndereco ? 'disabled' : '' %>
     data-endereco-campo
     aria-invalid="<%= erroCampoEndereco('Cidade') ? 'true' : 'false' %>"
   />
@@ -124,6 +134,7 @@
     pattern="[A-Za-z]{2}"
     placeholder="RS"
     <%= obrigatorio ? 'required' : '' %>
+    <%= somenteLeituraEndereco ? 'disabled' : '' %>
     data-uf
     data-endereco-campo
     aria-invalid="<%= erroCampoEndereco('Estado') ? 'true' : 'false' %>"
