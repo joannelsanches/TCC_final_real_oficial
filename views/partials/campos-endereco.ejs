@@ -2,9 +2,7 @@
   const valoresEndereco = typeof valores !== 'undefined' && valores ? valores : {};
   const errosEnderecoView = typeof erros !== 'undefined' && erros ? erros : {};
   const leituraSomenteAdmin = usuarioLogado?.tipo === 'ADMIN';
-  const somenteLeituraEndereco = typeof somenteLeituraEndereco !== 'undefined'
-    ? somenteLeituraEndereco
-    : leituraSomenteAdmin;
+  const somenteLeituraEndereco = leituraSomenteAdmin;
   const valorCampoEndereco = (sufixo, atual = '') => {
     const chave = `${prefixo}${sufixo}`;
     return Object.prototype.hasOwnProperty.call(valoresEndereco, chave) ? valoresEndereco[chave] : (atual || '');
