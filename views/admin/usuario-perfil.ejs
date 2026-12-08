@@ -4,78 +4,133 @@
   <div class="container">
     <div class="page-header page-header-left">
       <a href="/admin/usuarios">← Voltar para gerenciar usuários</a>
-      <span class="eyebrow">Administração · <%= usuario.tipo %></span>
-      <h1>Perfil de <%= formatarNomeProprio(empresa?.nomeFantasia || usuario.nome) %></h1>
-      <p class="muted">Visualização administrativa, sem edição dos dados do usuário.</p>
+      <span class="eyebrow">Visualização administrativa · <%= usuario.tipo %></span>
+      <p class="muted">Este perfil está em modo de somente leitura.</p>
     </div>
 
-    <section class="card form-card" aria-labelledby="conta-titulo">
-      <h2 id="conta-titulo">Dados da conta</h2>
-      <dl class="profile-details">
-        <dt>Nome</dt><dd><%= formatarNomeProprio(usuario.nome) %></dd>
-        <dt>E-mail</dt><dd><%= usuario.email %></dd>
-        <dt>Tipo de usuário</dt><dd><%= usuario.tipo %></dd>
-        <dt>Situação</dt><dd><%= usuario.ativo ? 'Ativo' : 'Inativo' %></dd>
-        <dt>Cadastro</dt><dd><%= formatarData(usuario.dataCriacao) %></dd>
-        <% if (usuario.funcaoAdministrativa) { %>
-        <dt>Função administrativa</dt><dd><%= usuario.funcaoAdministrativa %></dd>
-        <% } %>
-      </dl>
-    </section>
-
     <% if (estudante) { %>
-    <section class="card form-card" aria-labelledby="perfil-estudante-titulo">
-      <h2 id="perfil-estudante-titulo">Perfil acadêmico</h2>
-      <% if (estudante.fotoPerfil?.caminho) { %>
-      <img class="round" src="/midia/estudantes/<%= estudante._id %>/foto" alt="Foto de perfil de <%= usuario.nome %>" />
-      <% } %>
-      <dl class="profile-details">
-        <dt>CPF</dt><dd><%= estudante.cpf || '—' %></dd>
-        <dt>Matrícula</dt><dd><%= estudante.matricula || '—' %></dd>
-        <dt>Situação da matrícula</dt><dd><%= estudante.matriculaRegular ? 'Regular' : 'Não validada' %></dd>
-        <dt>Curso</dt><dd><%= estudante.curso?.nome || '—' %></dd>
-        <dt>Instituição</dt><dd><%= estudante.campus?.nome || '—' %></dd>
-        <dt>Semestre/período</dt><dd><%= estudante.semestre || '—' %></dd>
-        <dt>Turno</dt><dd><%= estudante.turno || '—' %></dd>
-        <dt>Data de nascimento</dt><dd><%= estudante.dataNascimento ? formatarData(estudante.dataNascimento) : '—' %></dd>
-        <dt>Telefone</dt><dd><%= estudante.telefone || '—' %></dd>
-        <dt>Competências</dt><dd><%= estudante.competencias?.join(', ') || '—' %></dd>
-        <dt>Disponibilidade</dt><dd><%= estudante.disponibilidade || '—' %></dd>
-        <dt>Endereço</dt>
-        <dd>
-          <% const endereco = estudante.endereco || {}; %>
-          <%= [endereco.logradouro, endereco.numero, endereco.complemento, endereco.bairro, endereco.cidade, endereco.estado, endereco.cep].filter(Boolean).join(', ') || '—' %>
-        </dd>
-      </dl>
-      <% if (estudante.curriculo?.caminho) { %>
-      <p><a class="btn btn-secondary" href="/estudantes/<%= estudante._id %>/curriculo">Baixar currículo</a></p>
-      <% } %>
-    </section>
+    <header class="profile-header card">
+      <%- include('../partials/imagem-avatar', {
+        avatar: avatarUsuario,
+        nome: estudante.usuario.nome,
+        classeImagem: 'profile-photo'
+      }) %>
+      <div>
+        <span class="eyebrow">Estudante</span>
+        <h1><%= formatarNomeProprio(estudante.usuario.nome) %></h1>
+        <p class="muted"><%= estudante.curso?.nome || 'Curso não informado' %> · <%= nomeCampus %></p>
+      </div>
+    </header>
+
+    <%- include('../partials/progresso-perfil', { conclusaoPerfil }) %>
+
+    <div class="split profile-layout">
+      <section class="card form-card" aria-labelledby="identificacao-estudante">
+        <div class="form-grid">
+          <div class="field full form-section-title"><h2 id="identificacao-estudante">Identificação</h2></div>
+          <div class="field"><span class="field-label">Nome</span><strong><%= formatarNomeProprio(estudante.usuario.nome) %></strong></div>
+          <div class="field"><span class="field-label">E-mail</span><strong><%= estudante.usuario.email %></strong></div>
+          <div class="field"><span class="field-label">CPF</span><strong><%= estudante.cpf || '—' %></strong></div>
+          <div class="field"><span class="field-label">Matrícula</span><strong><%= estudante.matricula || '—' %></strong></div>
+          <div class="field"><span class="field-label">Matrícula regular</span><strong><%= estudante.matriculaRegular ? 'Sim' : 'Não' %></strong></div>
+          <div class="field"><span class="field-label">Data de nascimento</span><strong><%= estudante.dataNascimento ? formatarData(estudante.dataNascimento) : '—' %></strong></div>
+          <div class="field"><span class="field-label">Telefone</span><strong><%= estudante.telefone || '—' %></strong></div>
+
+          <div class="field full form-section-title"><h2>Dados acadêmicos</h2></div>
+          <div class="field"><span class="field-label">Curso</span><strong><%= estudante.curso?.nome || '—' %></strong></div>
+          <div class="field"><span class="field-label">Data de ingresso no curso</span><strong><%= estudante.dataInicioCurso ? formatarData(estudante.dataInicioCurso) : '—' %></strong></div>
+          <div class="field"><span class="field-label">Previsão de conclusão</span><strong><%= estudante.previsaoConclusaoCurso ? formatarData(estudante.previsaoConclusaoCurso) : '—' %></strong></div>
+          <div class="field"><span class="field-label">Disciplinas em curso</span><strong><%= estudante.disciplinasEmCurso ?? '—' %></strong></div>
+          <div class="field"><span class="field-label">Instituição</span><strong><%= estudante.campus?.nome || nomeCampus %></strong></div>
+          <div class="field"><span class="field-label">Semestre/período</span><strong><%= estudante.semestre || '—' %></strong></div>
+          <div class="field"><span class="field-label">Turno</span><strong><%= estudante.turno || '—' %></strong></div>
+          <div class="field full"><span class="field-label">Disponibilidade</span><p><%= estudante.disponibilidade || '—' %></p></div>
+          <div class="field full"><span class="field-label">Competências</span><p><%= estudante.competencias?.join(', ') || '—' %></p></div>
+
+          <div class="field full form-section-title"><h2>Endereço</h2></div>
+          <% const enderecoEstudante = estudante.endereco || {}; %>
+          <div class="field full"><span class="field-label">Rua ou logradouro</span><strong><%= enderecoEstudante.logradouro || '—' %></strong></div>
+          <div class="field"><span class="field-label">Número</span><strong><%= enderecoEstudante.numero || '—' %></strong></div>
+          <div class="field"><span class="field-label">Complemento</span><strong><%= enderecoEstudante.complemento || '—' %></strong></div>
+          <div class="field"><span class="field-label">Bairro</span><strong><%= enderecoEstudante.bairro || '—' %></strong></div>
+          <div class="field"><span class="field-label">Cidade</span><strong><%= enderecoEstudante.cidade || '—' %></strong></div>
+          <div class="field"><span class="field-label">Estado (UF)</span><strong><%= enderecoEstudante.estado || '—' %></strong></div>
+          <div class="field"><span class="field-label">CEP</span><strong><%= enderecoEstudante.cep ? formatarCep(enderecoEstudante.cep) : '—' %></strong></div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Currículo</h2>
+        <% if (estudante.curriculo?.caminho) { %>
+        <p><strong><%= estudante.curriculo.nomeOriginal %></strong></p>
+        <p class="muted">Enviado em <%= formatarData(estudante.curriculo.dataEnvio) %></p>
+        <a class="btn btn-secondary" href="/estudantes/<%= estudante._id %>/curriculo">Baixar currículo</a>
+        <% } else { %>
+        <p class="muted">Este usuário ainda não enviou um currículo.</p>
+        <% } %>
+      </aside>
+    </div>
     <% } else if (empresa) { %>
+    <header class="profile-header card">
+      <%- include('../partials/imagem-avatar', {
+        avatar: avatarUsuario,
+        nome: empresa.nomeFantasia,
+        classeImagem: 'profile-logo'
+      }) %>
+      <div>
+        <span class="eyebrow">Empresa</span>
+        <h1><%= formatarNomeProprio(empresa.nomeFantasia) %></h1>
+        <p class="muted"><%= empresa.razaoSocial %></p>
+      </div>
+      <div class="profile-status">
+        <span class="badge <%= empresa.statusCadastro.toLowerCase() %>">Cadastro <%= empresa.statusCadastro %></span>
+        <span class="badge <%= (convenio?.status || 'pendente').toLowerCase() %>">Convênio <%= convenio?.status || 'NÃO REGISTRADO' %></span>
+      </div>
+    </header>
+
+    <%- include('../partials/progresso-perfil', { conclusaoPerfil }) %>
+
     <section class="card form-card" aria-labelledby="perfil-empresa-titulo">
-      <h2 id="perfil-empresa-titulo">Perfil da empresa</h2>
-      <% if (empresa.logo?.caminho) { %>
-      <img src="/midia/empresas/<%= empresa._id %>/logo" alt="Logo de <%= empresa.nomeFantasia %>" />
-      <% } %>
-      <dl class="profile-details">
-        <dt>Nome fantasia</dt><dd><%= empresa.nomeFantasia || '—' %></dd>
-        <dt>Razão social</dt><dd><%= empresa.razaoSocial || '—' %></dd>
-        <dt>CNPJ</dt><dd><%= empresa.cnpj || '—' %></dd>
-        <dt>Tipo de concedente</dt><dd><%= empresa.tipoConcedente || '—' %></dd>
-        <dt>Situação do cadastro</dt><dd><%= empresa.statusCadastro || '—' %></dd>
-        <dt>Telefone</dt><dd><%= empresa.telefone || '—' %></dd>
-        <dt>E-mail de contato</dt><dd><%= empresa.emailContato || '—' %></dd>
-        <dt>Responsável</dt><dd><%= [empresa.responsavel?.nome, empresa.responsavel?.cargo].filter(Boolean).join(' · ') || '—' %></dd>
-        <dt>Descrição</dt><dd><%= empresa.descricao || '—' %></dd>
-        <dt>Endereço</dt>
-        <dd>
-          <% const endereco = empresa.endereco || {}; %>
-          <%= [endereco.logradouro, endereco.numero, endereco.complemento, endereco.bairro, endereco.cidade, endereco.estado, endereco.cep].filter(Boolean).join(', ') || '—' %>
-        </dd>
-      </dl>
+      <div class="form-grid">
+        <div class="field full form-section-title"><h2 id="perfil-empresa-titulo">Identificação</h2></div>
+        <div class="field"><span class="field-label">Nome da conta</span><strong><%= formatarNomeProprio(empresa.usuario.nome) %></strong></div>
+        <div class="field"><span class="field-label">E-mail da conta</span><strong><%= empresa.usuario.email %></strong></div>
+        <div class="field"><span class="field-label">CNPJ</span><strong><%= empresa.cnpj || '—' %></strong></div>
+        <div class="field"><span class="field-label">Razão social</span><strong><%= empresa.razaoSocial || '—' %></strong></div>
+        <div class="field"><span class="field-label">Nome fantasia</span><strong><%= empresa.nomeFantasia || '—' %></strong></div>
+
+        <div class="field full form-section-title"><h2>Contato e responsável</h2></div>
+        <div class="field"><span class="field-label">Telefone</span><strong><%= empresa.telefone || '—' %></strong></div>
+        <div class="field"><span class="field-label">E-mail de contato</span><strong><%= empresa.emailContato || '—' %></strong></div>
+        <div class="field"><span class="field-label">Nome do responsável</span><strong><%= empresa.responsavel?.nome || '—' %></strong></div>
+        <div class="field"><span class="field-label">Cargo do responsável</span><strong><%= empresa.responsavel?.cargo || '—' %></strong></div>
+
+        <%- include('../partials/campos-endereco', {
+          prefixo: 'endereco',
+          valor: empresa.endereco,
+          obrigatorio: false,
+          tituloEndereco: 'Endereço'
+        }) %>
+
+        <div class="field full form-section-title"><h2>Apresentação</h2></div>
+        <div class="field full"><span class="field-label">Descrição</span><p><%= empresa.descricao || '—' %></p></div>
+        <div class="field full"><span class="field-label">Tipo de concedente</span><strong><%= empresa.tipoConcedente || '—' %></strong></div>
+      </div>
     </section>
-    <% } else if (usuario.tipo !== 'ADMIN') { %>
-    <div class="empty">Não há um perfil vinculado a esta conta.</div>
+    <% } else { %>
+    <header class="profile-header card">
+      <%- include('../partials/imagem-avatar', {
+        avatar: avatarUsuario,
+        nome: usuario.nome,
+        classeImagem: 'profile-photo'
+      }) %>
+      <div>
+        <span class="eyebrow"><%= usuario.tipo %></span>
+        <h1><%= formatarNomeProprio(usuario.nome) %></h1>
+        <p class="muted"><%= usuario.email %></p>
+      </div>
+    </header>
+    <div class="empty">Esta conta não possui um perfil adicional vinculado.</div>
     <% } %>
   </div>
 </section>

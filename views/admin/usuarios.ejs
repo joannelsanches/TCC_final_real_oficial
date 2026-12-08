@@ -61,16 +61,22 @@
           <tr>
             <td>
               <div class="table-media">
-                <% if (estudante?.fotoPerfil?.caminho) { %><img
-                  class="round"
-                  src="/midia/estudantes/<%= estudante._id %>/foto"
-                  alt=""
-                /><% } else if (empresa?.logo?.caminho) { %><img
-                  src="/midia/empresas/<%= empresa._id %>/logo"
-                  alt=""
-                /><% } else { %><span class="media-placeholder"
-                  ><%= iniciais(empresa?.nomeFantasia || usuario.nome) %></span
-                ><% } %>
+                <a
+                  href="/admin/usuarios/<%= usuario._id %>"
+                  aria-label="Visualizar perfil de <%= formatarNomeProprio(empresa?.nomeFantasia || usuario.nome) %>"
+                  title="Visualizar perfil"
+                >
+                  <% if (estudante?.fotoPerfil?.caminho) { %><img
+                    class="round"
+                    src="/midia/estudantes/<%= estudante._id %>/foto"
+                    alt="Foto de perfil de <%= usuario.nome %>"
+                  /><% } else if (empresa?.logo?.caminho) { %><img
+                    src="/midia/empresas/<%= empresa._id %>/logo"
+                    alt="Logo de <%= empresa.nomeFantasia %>"
+                  /><% } else { %><span class="media-placeholder" aria-hidden="true"
+                    ><%= iniciais(empresa?.nomeFantasia || usuario.nome) %></span
+                  ><% } %>
+                </a>
                 <div>
                   <strong><%= formatarNomeProprio(empresa?.nomeFantasia || usuario.nome) %></strong
                   ><small>Criado em <%= formatarData(usuario.dataCriacao) %></small>
@@ -106,9 +112,6 @@
               <% } else { %>—<% } %>
             </td>
             <td>
-              <a class="btn btn-small btn-secondary" href="/admin/usuarios/<%= usuario._id %>">
-                Visualizar perfil
-              </a>
               <form
                 method="post"
                 action="/admin/usuarios/<%= usuario._id %>/alternar"
