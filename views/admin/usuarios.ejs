@@ -106,6 +106,9 @@
               <% } else { %>—<% } %>
             </td>
             <td>
+              <a class="btn btn-small btn-secondary" href="/admin/usuarios/<%= usuario._id %>">
+                Visualizar perfil
+              </a>
               <form
                 method="post"
                 action="/admin/usuarios/<%= usuario._id %>/alternar"

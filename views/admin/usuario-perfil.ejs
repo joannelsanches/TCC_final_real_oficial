@@ -1,0 +1,83 @@
+<%- include('../partials/cabecalho', { titulo: 'Perfil do usuário' }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="page-header page-header-left">
+      <a href="/admin/usuarios">← Voltar para gerenciar usuários</a>
+      <span class="eyebrow">Administração · <%= usuario.tipo %></span>
+      <h1>Perfil de <%= formatarNomeProprio(empresa?.nomeFantasia || usuario.nome) %></h1>
+      <p class="muted">Visualização administrativa, sem edição dos dados do usuário.</p>
+    </div>
+
+    <section class="card form-card" aria-labelledby="conta-titulo">
+      <h2 id="conta-titulo">Dados da conta</h2>
+      <dl class="profile-details">
+        <dt>Nome</dt><dd><%= formatarNomeProprio(usuario.nome) %></dd>
+        <dt>E-mail</dt><dd><%= usuario.email %></dd>
+        <dt>Tipo de usuário</dt><dd><%= usuario.tipo %></dd>
+        <dt>Situação</dt><dd><%= usuario.ativo ? 'Ativo' : 'Inativo' %></dd>
+        <dt>Cadastro</dt><dd><%= formatarData(usuario.dataCriacao) %></dd>
+        <% if (usuario.funcaoAdministrativa) { %>
+        <dt>Função administrativa</dt><dd><%= usuario.funcaoAdministrativa %></dd>
+        <% } %>
+      </dl>
+    </section>
+
+    <% if (estudante) { %>
+    <section class="card form-card" aria-labelledby="perfil-estudante-titulo">
+      <h2 id="perfil-estudante-titulo">Perfil acadêmico</h2>
+      <% if (estudante.fotoPerfil?.caminho) { %>
+      <img class="round" src="/midia/estudantes/<%= estudante._id %>/foto" alt="Foto de perfil de <%= usuario.nome %>" />
+      <% } %>
+      <dl class="profile-details">
+        <dt>CPF</dt><dd><%= estudante.cpf || '—' %></dd>
+        <dt>Matrícula</dt><dd><%= estudante.matricula || '—' %></dd>
+        <dt>Situação da matrícula</dt><dd><%= estudante.matriculaRegular ? 'Regular' : 'Não validada' %></dd>
+        <dt>Curso</dt><dd><%= estudante.curso?.nome || '—' %></dd>
+        <dt>Instituição</dt><dd><%= estudante.campus?.nome || '—' %></dd>
+        <dt>Semestre/período</dt><dd><%= estudante.semestre || '—' %></dd>
+        <dt>Turno</dt><dd><%= estudante.turno || '—' %></dd>
+        <dt>Data de nascimento</dt><dd><%= estudante.dataNascimento ? formatarData(estudante.dataNascimento) : '—' %></dd>
+        <dt>Telefone</dt><dd><%= estudante.telefone || '—' %></dd>
+        <dt>Competências</dt><dd><%= estudante.competencias?.join(', ') || '—' %></dd>
+        <dt>Disponibilidade</dt><dd><%= estudante.disponibilidade || '—' %></dd>
+        <dt>Endereço</dt>
+        <dd>
+          <% const endereco = estudante.endereco || {}; %>
+          <%= [endereco.logradouro, endereco.numero, endereco.complemento, endereco.bairro, endereco.cidade, endereco.estado, endereco.cep].filter(Boolean).join(', ') || '—' %>
+        </dd>
+      </dl>
+      <% if (estudante.curriculo?.caminho) { %>
+      <p><a class="btn btn-secondary" href="/estudantes/<%= estudante._id %>/curriculo">Baixar currículo</a></p>
+      <% } %>
+    </section>
+    <% } else if (empresa) { %>
+    <section class="card form-card" aria-labelledby="perfil-empresa-titulo">
+      <h2 id="perfil-empresa-titulo">Perfil da empresa</h2>
+      <% if (empresa.logo?.caminho) { %>
+      <img src="/midia/empresas/<%= empresa._id %>/logo" alt="Logo de <%= empresa.nomeFantasia %>" />
+      <% } %>
+      <dl class="profile-details">
+        <dt>Nome fantasia</dt><dd><%= empresa.nomeFantasia || '—' %></dd>
+        <dt>Razão social</dt><dd><%= empresa.razaoSocial || '—' %></dd>
+        <dt>CNPJ</dt><dd><%= empresa.cnpj || '—' %></dd>
+        <dt>Tipo de concedente</dt><dd><%= empresa.tipoConcedente || '—' %></dd>
+        <dt>Situação do cadastro</dt><dd><%= empresa.statusCadastro || '—' %></dd>
+        <dt>Telefone</dt><dd><%= empresa.telefone || '—' %></dd>
+        <dt>E-mail de contato</dt><dd><%= empresa.emailContato || '—' %></dd>
+        <dt>Responsável</dt><dd><%= [empresa.responsavel?.nome, empresa.responsavel?.cargo].filter(Boolean).join(' · ') || '—' %></dd>
+        <dt>Descrição</dt><dd><%= empresa.descricao || '—' %></dd>
+        <dt>Endereço</dt>
+        <dd>
+          <% const endereco = empresa.endereco || {}; %>
+          <%= [endereco.logradouro, endereco.numero, endereco.complemento, endereco.bairro, endereco.cidade, endereco.estado, endereco.cep].filter(Boolean).join(', ') || '—' %>
+        </dd>
+      </dl>
+    </section>
+    <% } else if (usuario.tipo !== 'ADMIN') { %>
+    <div class="empty">Não há um perfil vinculado a esta conta.</div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/rodape') %>

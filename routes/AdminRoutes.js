@@ -2,12 +2,14 @@ import express from 'express';
 
 import { verificarCsrf } from '../middlewares/csrf.js';
 import AdminController from '../controllers/AdminController.js';
+import AdminPerfilController from '../controllers/AdminPerfilController.js';
 import { autenticado, autorizar } from '../middlewares/autenticacao.js';
 
 const router = express.Router();
 router.use('/admin', autenticado, autorizar('ADMIN'));
 router.get('/admin', AdminController.painel);
 router.get('/admin/usuarios', AdminController.usuarios);
+router.get('/admin/usuarios/:id', AdminPerfilController.visualizar);
 router.post(
   '/admin/usuarios/:id/alternar',
   verificarCsrf,
